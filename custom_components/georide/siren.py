@@ -5,7 +5,7 @@ import logging
 
 from typing import Any, Mapping
 
-from homeassistant.components.siren import SirenEntity
+from homeassistant.components.siren import DOMAIN as SIREN_DOMAIN, SirenEntity
 
 from homeassistant.helpers.update_coordinator import (
     CoordinatorEntity,
@@ -17,7 +17,7 @@ import georideapilib.api as GeoRideApi
 from .const import DOMAIN as GEORIDE_DOMAIN
 from .device import Device
 
-ENTITY_ID_FORMAT = GEORIDE_DOMAIN + ".{}"
+ENTITY_ID_FORMAT = SIREN_DOMAIN + ".{}"
 
 _LOGGER = logging.getLogger(__name__) 
 

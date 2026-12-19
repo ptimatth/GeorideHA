@@ -98,6 +98,9 @@ class DeviceBeacon:
     def __init__(self, beacon):
         """Initialize GeoRideTracker device."""
         self._beacon: GeoRideTrackerBeacon = beacon
+        # Device registry id of the tracker the beacon is linked to, set once
+        # that tracker's device is registered (see async_setup_entry)
+        self.via_device_id: str | None = None
 
     @property
     def beacon(self):
@@ -141,21 +144,18 @@ class DeviceBeacon:
         return {(GEORIDE_DOMAIN, self._beacon.beacon_id)}
 
     @property
-    def via_device(self) -> str:
-        """Get the unique id."""
-        return (GEORIDE_DOMAIN, self._beacon.linked_tracker_id )
-
-    @property
     def device_info(self):
         """Return the device info."""
-        return {
+        device_info = {
             "name": self.name,
             "identifiers": self.unique_id,
             "manufacturer": self.manufacturer,
             "model": self.model_name,
             "suggested_area": self.suggested_area,
-            "via_device": self.via_device
         }
+        if self.via_device_id is not None:
+            device_info["via_device_id"] = self.via_device_id
+        return device_info
 
     def __str__(self) -> str:
         """Get string representation."""

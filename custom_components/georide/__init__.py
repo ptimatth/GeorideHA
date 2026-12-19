@@ -22,6 +22,7 @@ from homeassistant import config_entries
 from homeassistant.const import CONF_WEBHOOK_ID
 from homeassistant.core import callback
 import homeassistant.helpers.config_validation as cv
+from homeassistant.helpers import device_registry as dr
 import homeassistant.helpers.event as ha_event
 
 from homeassistant.setup import async_when_setup
@@ -91,6 +92,24 @@ async def async_setup_entry(hass, entry):
 
     # We add trackers to the context
     await context.init_context(hass)
+
+    # A beacon's device points to its tracker's device by device registry id
+    # (via_device_id; the via_device identifier is deprecated). Register the
+    # trackers' devices first, so that their ids exist.
+    device_registry = dr.async_get(hass)
+    tracker_device_ids = {}
+    for coordoned_tracker in context.georide_trackers_coordoned:
+        tracker_device = coordoned_tracker["tracker_device"]
+        device_entry = device_registry.async_get_or_create(
+            config_entry_id=entry.entry_id,
+            **tracker_device.device_info
+        )
+        tracker_device_ids[tracker_device.tracker.tracker_id] = device_entry.id
+    for coordoned_beacon in context.georide_trackers_beacon_coordoned:
+        tracker_beacon = coordoned_beacon["tracker_beacon"]
+        tracker_beacon.via_device_id = tracker_device_ids.get(
+            tracker_beacon.beacon.linked_tracker_id
+        )
 
     await hass.config_entries.async_forward_entry_setups(entry, ["device_tracker", "switch", "sensor", "binary_sensor", "siren"])
     return True
